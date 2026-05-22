@@ -1,12 +1,12 @@
 // db.js
-const mysql = require("mysql2");
+const { Pool } = require("pg");
 
-const db = mysql.createPool({
+const db = new Pool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASS,
     database: process.env.DB_NAME,
+    port: process.env.DB_PORT || 5432,
 });
 
-// Export promise-based DB
-module.exports = db.promise();
+module.exports = db;

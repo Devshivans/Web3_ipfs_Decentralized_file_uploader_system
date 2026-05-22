@@ -1,7 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const mysql = require("mysql2");
+const db = require("./db");
 
 // Route Imports
 const authRoutes = require("./routes/authRoutes");
@@ -21,22 +21,11 @@ app.use("/api/files", fileRoutes);  // File Upload & History Routes
 
 
 // ============================
-//  MYSQL CONNECTION
+//  POSTGRESQL CONNECTION TEST
 // ============================
-const db = mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
-});
-
-db.connect((err) => {
-    if (err) {
-        console.log("❌ MySQL Connection Failed:", err);
-        return;
-    }
-    console.log("✅ MySQL Connected Successfully!");
-});
+db.query("SELECT NOW()")
+  .then(() => console.log("✅ PostgreSQL Connected Successfully!"))
+  .catch((err) => console.log("❌ PostgreSQL Connection Failed:", err.message));
 
 
 // ============================

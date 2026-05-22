@@ -12,7 +12,7 @@ exports.saveFile = async (req, res) => {
 
     await db.query(
       `INSERT INTO files (user_id, cid, filename, size, mime_type)
-       VALUES (?, ?, ?, ?, ?)`,
+       VALUES ($1, $2, $3, $4, $5)`,
       [userId, cid, filename, size, mime_type]
     );
 
@@ -29,8 +29,8 @@ exports.getHistory = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const [rows] = await db.query(
-      "SELECT * FROM files WHERE user_id = ? ORDER BY upload_date DESC",
+    const { rows } = await db.query(
+      "SELECT * FROM files WHERE user_id = $1 ORDER BY upload_date DESC",
       [userId]
     );
 
@@ -49,7 +49,7 @@ exports.deleteFile = async (req, res) => {
     const userId = req.user.id;
 
     await db.query(
-      "DELETE FROM files WHERE id = ? AND user_id = ?",
+      "DELETE FROM files WHERE id = $1 AND user_id = $2",
       [fileId, userId]
     );
 

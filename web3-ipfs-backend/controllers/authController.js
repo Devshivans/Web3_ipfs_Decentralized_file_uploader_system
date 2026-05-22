@@ -15,8 +15,8 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: "Email and password required" });
     }
 
-    const [rows] = await db.query(
-      "SELECT * FROM users WHERE email = ?",
+    const { rows } = await db.query(
+      "SELECT * FROM users WHERE email = $1",
       [email]
     );
 
@@ -26,13 +26,13 @@ exports.register = async (req, res) => {
 
     const hash = await bcrypt.hash(password, 10);
 
-    const [result] = await db.query(
-      "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+    const result = await db.query(
+      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id",
       [email, hash]
     );
 
     const token = jwt.sign(
-      { id: result.insertId },
+      { id: result.rows[0].id },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
@@ -52,8 +52,8 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const [rows] = await db.query(
-      "SELECT * FROM users WHERE email = ?",
+    const { rows } = await db.query(
+      "SELECT * FROM users WHERE email = $1",
       [email]
     );
 
@@ -90,8 +90,8 @@ exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
 
-    const [rows] = await db.query(
-      "SELECT * FROM users WHERE email = ?",
+    const { rows } = await db.query(
+      "SELECT * FROM users WHERE email = $1",
       [email]
     );
 
@@ -104,7 +104,7 @@ exports.forgotPassword = async (req, res) => {
     const expires = new Date(Date.now() + 15 * 60 * 1000);
 
     await db.query(
-      "UPDATE users SET reset_token=?, reset_token_expires=? WHERE id=?",
+      "UPDATE users SET reset_token=$1, reset_token_expires=$2 WHERE id=$3",
       [resetToken, expires, user.id]
     );
 
@@ -137,8 +137,8 @@ exports.resetPassword = async (req, res) => {
     const { token } = req.params;
     const { password } = req.body;
 
-    const [rows] = await db.query(
-      "SELECT * FROM users WHERE reset_token=? AND reset_token_expires > NOW()",
+    const { rows } = await db.query(
+      "SELECT * FROM users WHERE reset_token=$1 AND reset_token_expires > NOW()",
       [token]
     );
 
@@ -151,7 +151,7 @@ exports.resetPassword = async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
 
     await db.query(
-      "UPDATE users SET password_hash=?, reset_token=NULL, reset_token_expires=NULL WHERE id=?",
+      "UPDATE users SET password_hash=$1, reset_token=NULL, reset_token_expires=NULL WHERE id=$2",
       [hashed, user.id]
     );
 
